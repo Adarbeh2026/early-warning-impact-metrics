@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>نواة نظام التنبؤ المبكر - قياس الآثار</title>
+  <style>
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 20px; background: #f4f6f7; color: #2c3e50; }
+    .container { max-width: 1100px; margin: auto; background: white; padding: 25px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+    h1 { color: #1a5276; border-bottom: 3px solid #1a5276; padding-bottom: 10px; }
+    h2 { color: #2874a6; }
+    .tabs { margin: 20px 0; }
+    .tabs button { background: #d5dbdb; border: none; padding: 10px 15px; margin: 5px; cursor: pointer; border-radius: 5px; }
+    .tabs button.active { background: #1a5276; color: white; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+    table { width: 100%; border-collapse: collapse; margin: 15px 0; }
+    th, td { border: 1px solid #ddd; padding: 10px; text-align: right; }
+    th { background: #1a5276; color: white; }
+    input, select, textarea, button { width: 100%; padding: 10px; margin: 8px 0; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; }
+    button { background: #1a5276; color: white; border: none; cursor: pointer; font-size: 16px; }
+    button:hover { background: #154360; }
+    .metric { background: #eaf2f8; padding: 15px; margin: 10px 0; border-radius: 6px; border-right: 5px solid #2874a6; }
+    .warning { background: #fadbd8; border-right-color: #c0392b; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>نواة نظام قياس الآثار والتنبؤ المبكر</h1>
+    <p>مبني على مبادئ توصية اليونسكو بشأن أخلاقيات الذكاء الاصطناعي – البيانات تُحفظ محلياً في المتصفح</p>
+
+    <div class="tabs">
+      <button class="active" onclick="showTab('registry')">السجل المركزي</button>
+      <button onclick="showTab('pre')">تقييم قبل النشر</button>
+      <button onclick="showTab('post')">مراجعة بعد النشر</button>
+      <button onclick="showTab('impact')">تسجيل أثر سلبي</button>
+      <button onclick="showTab('dashboard')">لوحة المقاييس</button>
+    </div>
+
+    <div id="registry" class="tab-content active">
+      <h2>السجل المركزي</h2>
+      <form id="addSystem">
+        <input type="text" id="sysName" placeholder="اسم النظام" required>
+        <input type="text" id="sysOwner" placeholder="الجهة المسؤولة" required>
+        <select id="sysRisk">
+          <option value="منخفض">منخفض</option>
+          <option value="متوسط">متوسط</option>
+          <option value="عالي">عالي</option>
+        </select>
+        <button type="submit">إضافة نظام</button>
+      </form>
+      <table id="systemsTable">
+        <thead>
+          <tr><th>الاسم</th><th>الجهة</th><th>المخاطر</th><th>تقييم قبل</th><th>مراجعة بعد</th><th>إجراءات</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <div id="pre" class="tab-content">
+      <h2>نموذج تقييم الأثر قبل النشر</h2>
+      <p>اختر نظاماً من السجل ثم أكمل التقييم.</p>
+      <select id="preSystemSelect"></select>
+      <textarea id="preNotes" placeholder="ملاحظات التقييم" rows="4"></textarea>
+      <button onclick="markPreAssessed()">تسجيل التقييم كمكتمل</button>
+    </div>
+
+    <div id="post" class="tab-content">
+      <h2>نموذج مراجعة الآثار بعد النشر</h2>
+      <select id="postSystemSelect"></select>
+      <textarea id="postNotes" placeholder="ملاحظات المراجعة" rows="4"></textarea>
+      <button onclick="markPostReviewed()">تسجيل المراجعة كمكتملة</button>
+    </div>
+
+    <div id="impact" class="tab-content">
+      <h2>تسجيل أثر سلبي</h2>
+      <select id="impactSystemSelect"></select>
+      <textarea id="impactDesc" placeholder="وصف الأثر السلبي" rows="3"></textarea>
+      <button onclick="addImpact()">تسجيل الأثر</button>
+      <div id="impactsList"></div>
+    </div>
+
+    <div id="dashboard" class="tab-content">
+      <h2>لوحة المقاييس</h2>
+      <div id="metrics"></div>
+    </div>
+  </div>
+
+  <script>
+    let systems = JSON.parse(localStorage.getItem('ews_systems') || '[]');
+    let impacts = JSON.parse(localStorage.getItem('ews_impacts') || '[]');
+
+    function save() {
+      localStorage.setItem('ews_systems', JSON.stringify(systems));
+      localStorage.setItem('ews_impacts', JSON.stringify(impacts));
+      render();
+    }
+
+    function render() {
+      // Table
+      const tbody = document.querySelector('#systemsTable tbody');
+      tbody.innerHTML = '';
+      systems.forEach((s, i) => {
+        tbody.innerHTML += `<tr>
+          <td>${s.name}</td>
+          <td>${s.owner}</td>
+          <td>${s.risk}</td>
+          <td>${s.preAssessed ? 'نعم' : 'لا'}</td>
+          <td>${s.postReviewed ? 'نعم' : 'لا'}</td>
+          <td><button onclick="deleteSystem(${i})" style="width:auto; background:#c0392b;">حذف</button></td>
+        </tr>`;
+      });
+
+      // Selects
+      const options = systems.map((s, i) => `<option value="${i}">${s.name}</option>`).join('');
+      document.getElementById('preSystemSelect').innerHTML = options || '<option>لا توجد أنظمة</option>';
+      document.getElementById('postSystemSelect').innerHTML = options || '<option>لا توجد أنظمة</option>';
+      document.getElementById('impactSystemSelect').innerHTML = options || '<option>لا توجد أنظمة</option>';
+
+      // Impacts list
+      document.getElementById('impactsList').innerHTML = impacts.map(imp => 
+        `<div class="metric">${systems[imp.sysIndex]?.name || 'نظام محذوف'}: ${imp.desc}</div>`
+      ).join('') || '<p>لا توجد آثار مسجلة</p>';
+
+      updateMetrics();
+    }
+
+    function updateMetrics() {
+      const total = systems.length || 1;
+      const pre = systems.filter(s => s.preAssessed).length;
+      const post = systems.filter(s => s.postReviewed).length;
+      const impactCount = impacts.length;
+
+      let html = `
+        <div class="metric">تغطية تقييم قبل النشر: <strong>${Math.round(pre / total * 100)}%</strong></div>
+        <div class="metric">معدل مراقبة بعد النشر: <strong>${Math.round(post / total * 100)}%</strong></div>
+        <div class="metric">عدد الأنظمة المسجلة: <strong>${systems.length}</strong></div>
+        <div class="metric">عدد الآثار السلبية المسجلة: <strong>${impactCount}</strong></div>
+      `;
+
+      if (pre / total < 0.7 && systems.length > 0) {
+        html += `<div class="metric warning">تنبيه مبكر: تغطية التقييم قبل النشر منخفضة (أقل من 70%)</div>`;
+      }
+
+      document.getElementById('metrics').innerHTML = html;
+    }
+
+    document.getElementById('addSystem').onsubmit = (e) => {
+      e.preventDefault();
+      systems.push({
+        name: document.getElementById('sysName').value,
+        owner: document.getElementById('sysOwner').value,
+        risk: document.getElementById('sysRisk').value,
+        preAssessed: false,
+        postReviewed: false
+      });
+      save();
+      e.target.reset();
+    };
+
+    function markPreAssessed() {
+      const idx = document.getElementById('preSystemSelect').value;
+      if (idx === '' || !systems[idx]) return alert('اختر نظاماً');
+      systems[idx].preAssessed = true;
+      systems[idx].preNotes = document.getElementById('preNotes').value;
+      save();
+      document.getElementById('preNotes').value = '';
+      alert('تم تسجيل التقييم');
+    }
+
+    function markPostReviewed() {
+      const idx = document.getElementById('postSystemSelect').value;
+      if (idx === '' || !systems[idx]) return alert('اختر نظاماً');
+      systems[idx].postReviewed = true;
+      systems[idx].postNotes = document.getElementById('postNotes').value;
+      save();
+      document.getElementById('postNotes').value = '';
+      alert('تم تسجيل المراجعة');
+    }
+
+    function addImpact() {
+      const idx = document.getElementById('impactSystemSelect').value;
+      const desc = document.getElementById('impactDesc').value;
+      if (idx === '' || !systems[idx] || !desc) return alert('اختر نظاماً وأدخل وصفاً');
+      impacts.push({ sysIndex: parseInt(idx), desc, date: new Date().toISOString() });
+      save();
+      document.getElementById('impactDesc').value = '';
+      alert('تم تسجيل الأثر');
+    }
+
+    function deleteSystem(i) {
+      if (confirm('هل تريد حذف هذا النظام؟')) {
+        systems.splice(i, 1);
+        save();
+      }
+    }
+
+    function showTab(id) {
+      document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      event.target.classList.add('active');
+    }
+
+    render();
+  </script>
+</body>
+</html>
