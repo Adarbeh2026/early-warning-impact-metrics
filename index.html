@@ -5,40 +5,43 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>نواة نظام التنبؤ المبكر - قياس الآثار</title>
   <style>
-    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 20px; background: #f4f6f7; color: #2c3e50; }
-    .container { max-width: 1100px; margin: auto; background: white; padding: 25px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
-    h1 { color: #1a5276; border-bottom: 3px solid #1a5276; padding-bottom: 10px; }
-    h2 { color: #2874a6; }
-    .tabs { margin: 20px 0; }
-    .tabs button { background: #d5dbdb; border: none; padding: 10px 15px; margin: 5px; cursor: pointer; border-radius: 5px; }
-    .tabs button.active { background: #1a5276; color: white; }
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 15px; background: #f8f9fa; color: #212529; }
+    .container { max-width: 1200px; margin: auto; background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+    h1 { color: #0d47a1; border-bottom: 3px solid #0d47a1; padding-bottom: 8px; }
+    h2 { color: #1565c0; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 15px 0; }
+    .tabs button { background: #e3f2fd; border: none; padding: 10px 16px; cursor: pointer; border-radius: 6px; font-weight: 500; }
+    .tabs button.active { background: #0d47a1; color: white; }
     .tab-content { display: none; }
     .tab-content.active { display: block; }
-    table { width: 100%; border-collapse: collapse; margin: 15px 0; }
-    th, td { border: 1px solid #ddd; padding: 10px; text-align: right; }
-    th { background: #1a5276; color: white; }
-    input, select, textarea, button { width: 100%; padding: 10px; margin: 8px 0; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; }
-    button { background: #1a5276; color: white; border: none; cursor: pointer; font-size: 16px; }
-    button:hover { background: #154360; }
-    .metric { background: #eaf2f8; padding: 15px; margin: 10px 0; border-radius: 6px; border-right: 5px solid #2874a6; }
-    .warning { background: #fadbd8; border-right-color: #c0392b; }
+    table { width: 100%; border-collapse: collapse; margin: 12px 0; }
+    th, td { border: 1px solid #dee2e6; padding: 10px; text-align: right; }
+    th { background: #0d47a1; color: white; }
+    input, select, textarea, button { width: 100%; padding: 10px; margin: 6px 0; box-sizing: border-box; border: 1px solid #ced4da; border-radius: 6px; }
+    button { background: #0d47a1; color: white; border: none; cursor: pointer; }
+    button:hover { background: #1565c0; }
+    .metric { background: #e3f2fd; padding: 14px; margin: 8px 0; border-radius: 8px; border-right: 5px solid #1976d2; }
+    .warning { background: #ffebee; border-right-color: #d32f2f; }
+    .good { background: #e8f5e9; border-right-color: #388e3c; }
+    .btn-small { width: auto; padding: 6px 12px; margin: 0 4px; }
   </style>
 </head>
 <body>
   <div class="container">
     <h1>نواة نظام قياس الآثار والتنبؤ المبكر</h1>
-    <p>مبني على مبادئ توصية اليونسكو بشأن أخلاقيات الذكاء الاصطناعي – البيانات تُحفظ محلياً في المتصفح</p>
+    <p>مبني على مبادئ توصية اليونسكو – بيانات محلية فقط – نسخة مطورة</p>
 
     <div class="tabs">
       <button class="active" onclick="showTab('registry')">السجل المركزي</button>
       <button onclick="showTab('pre')">تقييم قبل النشر</button>
       <button onclick="showTab('post')">مراجعة بعد النشر</button>
       <button onclick="showTab('impact')">تسجيل أثر سلبي</button>
-      <button onclick="showTab('dashboard')">لوحة المقاييس</button>
+      <button onclick="showTab('dashboard')">لوحة المقاييس والتنبيهات</button>
     </div>
 
     <div id="registry" class="tab-content active">
       <h2>السجل المركزي</h2>
+      <button onclick="loadSampleData()" style="background:#388e3c; margin-bottom:10px;">تحميل بيانات تجريبية</button>
       <form id="addSystem">
         <input type="text" id="sysName" placeholder="اسم النظام" required>
         <input type="text" id="sysOwner" placeholder="الجهة المسؤولة" required>
@@ -59,30 +62,35 @@
 
     <div id="pre" class="tab-content">
       <h2>نموذج تقييم الأثر قبل النشر</h2>
-      <p>اختر نظاماً من السجل ثم أكمل التقييم.</p>
       <select id="preSystemSelect"></select>
-      <textarea id="preNotes" placeholder="ملاحظات التقييم" rows="4"></textarea>
+      <textarea id="preNotes" placeholder="ملاحظات التقييم (آثار محتملة، تحيز، خصوصية...)" rows="4"></textarea>
       <button onclick="markPreAssessed()">تسجيل التقييم كمكتمل</button>
     </div>
 
     <div id="post" class="tab-content">
       <h2>نموذج مراجعة الآثار بعد النشر</h2>
       <select id="postSystemSelect"></select>
-      <textarea id="postNotes" placeholder="ملاحظات المراجعة" rows="4"></textarea>
+      <textarea id="postNotes" placeholder="ملاحظات المراجعة الدورية" rows="4"></textarea>
       <button onclick="markPostReviewed()">تسجيل المراجعة كمكتملة</button>
     </div>
 
     <div id="impact" class="tab-content">
       <h2>تسجيل أثر سلبي</h2>
       <select id="impactSystemSelect"></select>
-      <textarea id="impactDesc" placeholder="وصف الأثر السلبي" rows="3"></textarea>
+      <textarea id="impactDesc" placeholder="وصف الأثر السلبي المكتشف" rows="3"></textarea>
+      <select id="impactSeverity">
+        <option value="منخفض">منخفض</option>
+        <option value="متوسط">متوسط</option>
+        <option value="عالي">عالي</option>
+      </select>
       <button onclick="addImpact()">تسجيل الأثر</button>
       <div id="impactsList"></div>
     </div>
 
     <div id="dashboard" class="tab-content">
-      <h2>لوحة المقاييس</h2>
+      <h2>لوحة المقاييس والتنبيهات المبكرة</h2>
       <div id="metrics"></div>
+      <div id="alerts"></div>
     </div>
   </div>
 
@@ -96,8 +104,22 @@
       render();
     }
 
+    function loadSampleData() {
+      if (systems.length > 0 && !confirm('سيتم استبدال البيانات الحالية. متاكد؟')) return;
+      systems = [
+        { name: 'نظام تقييم الطلبات', owner: 'إدارة الخدمات', risk: 'متوسط', preAssessed: true, postReviewed: true },
+        { name: 'نظام التوصية الآلي', owner: 'قسم التقنية', risk: 'عالي', preAssessed: true, postReviewed: false },
+        { name: 'نظام مراقبة الجودة', owner: 'إدارة الجودة', risk: 'منخفض', preAssessed: false, postReviewed: true },
+        { name: 'نظام تحليل البيانات', owner: 'قسم البيانات', risk: 'متوسط', preAssessed: true, postReviewed: true }
+      ];
+      impacts = [
+        { sysIndex: 1, desc: 'تحيز محتمل في التوصيات', severity: 'متوسط', date: new Date().toISOString() }
+      ];
+      save();
+      alert('تم تحميل بيانات تجريبية');
+    }
+
     function render() {
-      // Table
       const tbody = document.querySelector('#systemsTable tbody');
       tbody.innerHTML = '';
       systems.forEach((s, i) => {
@@ -107,19 +129,17 @@
           <td>${s.risk}</td>
           <td>${s.preAssessed ? 'نعم' : 'لا'}</td>
           <td>${s.postReviewed ? 'نعم' : 'لا'}</td>
-          <td><button onclick="deleteSystem(${i})" style="width:auto; background:#c0392b;">حذف</button></td>
+          <td><button class="btn-small" onclick="deleteSystem(${i})" style="background:#d32f2f;">حذف</button></td>
         </tr>`;
       });
 
-      // Selects
       const options = systems.map((s, i) => `<option value="${i}">${s.name}</option>`).join('');
-      document.getElementById('preSystemSelect').innerHTML = options || '<option>لا توجد أنظمة</option>';
-      document.getElementById('postSystemSelect').innerHTML = options || '<option>لا توجد أنظمة</option>';
-      document.getElementById('impactSystemSelect').innerHTML = options || '<option>لا توجد أنظمة</option>';
+      ['preSystemSelect','postSystemSelect','impactSystemSelect'].forEach(id => {
+        document.getElementById(id).innerHTML = options || '<option>لا توجد أنظمة</option>';
+      });
 
-      // Impacts list
       document.getElementById('impactsList').innerHTML = impacts.map(imp => 
-        `<div class="metric">${systems[imp.sysIndex]?.name || 'نظام محذوف'}: ${imp.desc}</div>`
+        `<div class="metric">${systems[imp.sysIndex]?.name || 'نظام محذوف'} (${imp.severity || ''}): ${imp.desc}</div>`
       ).join('') || '<p>لا توجد آثار مسجلة</p>';
 
       updateMetrics();
@@ -129,20 +149,31 @@
       const total = systems.length || 1;
       const pre = systems.filter(s => s.preAssessed).length;
       const post = systems.filter(s => s.postReviewed).length;
+      const highRisk = systems.filter(s => s.risk === 'عالي').length;
+      const highRiskAssessed = systems.filter(s => s.risk === 'عالي' && s.preAssessed).length;
       const impactCount = impacts.length;
+      const highSeverity = impacts.filter(i => i.severity === 'عالي').length;
+
+      const prePct = Math.round(pre / total * 100);
+      const postPct = Math.round(post / total * 100);
+      const highRiskPct = highRisk ? Math.round(highRiskAssessed / highRisk * 100) : 100;
 
       let html = `
-        <div class="metric">تغطية تقييم قبل النشر: <strong>${Math.round(pre / total * 100)}%</strong></div>
-        <div class="metric">معدل مراقبة بعد النشر: <strong>${Math.round(post / total * 100)}%</strong></div>
-        <div class="metric">عدد الأنظمة المسجلة: <strong>${systems.length}</strong></div>
-        <div class="metric">عدد الآثار السلبية المسجلة: <strong>${impactCount}</strong></div>
+        <div class="metric ${prePct >= 80 ? 'good' : ''}">تغطية تقييم قبل النشر: <strong>${prePct}%</strong></div>
+        <div class="metric ${postPct >= 70 ? 'good' : ''}">معدل مراقبة بعد النشر: <strong>${postPct}%</strong></div>
+        <div class="metric">تغطية تقييم الأنظمة عالية المخاطر: <strong>${highRiskPct}%</strong></div>
+        <div class="metric">عدد الأنظمة: <strong>${systems.length}</strong></div>
+        <div class="metric">عدد الآثار السلبية: <strong>${impactCount}</strong> (عالية الخطورة: ${highSeverity})</div>
       `;
 
-      if (pre / total < 0.7 && systems.length > 0) {
-        html += `<div class="metric warning">تنبيه مبكر: تغطية التقييم قبل النشر منخفضة (أقل من 70%)</div>`;
-      }
+      let alerts = '';
+      if (prePct < 70 && systems.length > 0) alerts += `<div class="metric warning">تنبيه مبكر: تغطية التقييم قبل النشر منخفضة (${prePct}%)</div>`;
+      if (postPct < 60 && systems.length > 0) alerts += `<div class="metric warning">تنبيه مبكر: معدل المراقبة بعد النشر منخفض (${postPct}%)</div>`;
+      if (highSeverity > 0) alerts += `<div class="metric warning">تنبيه: يوجد ${highSeverity} أثر/آثار عالية الخطورة تحتاج متابعة</div>`;
+      if (!alerts && systems.length > 0) alerts = `<div class="metric good">لا توجد تنبيهات مبكرة حالياً – الوضع مستقر</div>`;
 
       document.getElementById('metrics').innerHTML = html;
+      document.getElementById('alerts').innerHTML = alerts;
     }
 
     document.getElementById('addSystem').onsubmit = (e) => {
@@ -165,7 +196,6 @@
       systems[idx].preNotes = document.getElementById('preNotes').value;
       save();
       document.getElementById('preNotes').value = '';
-      alert('تم تسجيل التقييم');
     }
 
     function markPostReviewed() {
@@ -175,22 +205,26 @@
       systems[idx].postNotes = document.getElementById('postNotes').value;
       save();
       document.getElementById('postNotes').value = '';
-      alert('تم تسجيل المراجعة');
     }
 
     function addImpact() {
       const idx = document.getElementById('impactSystemSelect').value;
       const desc = document.getElementById('impactDesc').value;
+      const severity = document.getElementById('impactSeverity').value;
       if (idx === '' || !systems[idx] || !desc) return alert('اختر نظاماً وأدخل وصفاً');
-      impacts.push({ sysIndex: parseInt(idx), desc, date: new Date().toISOString() });
+      impacts.push({ sysIndex: parseInt(idx), desc, severity, date: new Date().toISOString() });
       save();
       document.getElementById('impactDesc').value = '';
-      alert('تم تسجيل الأثر');
     }
 
     function deleteSystem(i) {
       if (confirm('هل تريد حذف هذا النظام؟')) {
         systems.splice(i, 1);
+        // تعديل مؤشرات الآثار المرتبطة
+        impacts = impacts.filter(imp => imp.sysIndex !== i).map(imp => ({
+          ...imp,
+          sysIndex: imp.sysIndex > i ? imp.sysIndex - 1 : imp.sysIndex
+        }));
         save();
       }
     }
